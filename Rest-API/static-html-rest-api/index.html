@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dog CEO Explorer — Breeds &amp; Gallery</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-2: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --danger: #ef4444;
+      --radius: 14px;
+      --shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.2rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 10px;
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      font-size: 1.2rem;
+    }
+
+    .api-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .api-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    main {
+      padding: 28px 0 60px;
+      display: grid;
+      gap: 28px;
+    }
+
+    /* Hero: Random Dog Spotlight */
+    .hero {
+      background: linear-gradient(135deg, var(--surface) 0%, #172033 100%);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    @media (max-width: 820px) {
+      .hero {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-copy h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.6rem, 2.8vw, 2.2rem);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero-copy p {
+      margin: 0 0 18px;
+      color: var(--muted);
+      max-width: 52ch;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    button {
+      font: inherit;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+    }
+
+    .random-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      aspect-ratio: 4 / 3;
+      display: grid;
+      place-items: center;
+    }
+
+    .random-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .random-caption {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      background: rgba(15, 23, 42, 0.82);
+      backdrop-filter: blur(6px);
+      border: 1px solid var(--border);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      text-transform: capitalize;
+    }
+
+    /* Explorer Section */
+    .explorer {
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .explorer {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-title {
+      margin: 0 0 12px;
+      font-size: 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .count-badge {
+      font-size: 0.78rem;
+      background: var(--surface-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 9px;
+      font-weight: 600;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font: inherit;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .breed-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 520px;
+      overflow-y: auto;
+      display: grid;
+      gap: 6px;
+    }
+
+    .breed-btn {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid transparent;
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 500;
+      text-transform: capitalize;
+    }
+
+    .breed-btn:hover {
+      background: var(--surface-2);
+    }
+
+    .breed-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .sub-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      background: #0f172a;
+      border-radius: 999px;
+      padding: 1px 7px;
+    }
+
+    /* Breed Details + Gallery */
+    .breed-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .breed-header h2 {
+      margin: 0;
+      text-transform: capitalize;
+      font-size: 1.5rem;
+    }
+
+    .endpoint-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: #0f172a;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .subbreeds-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .subbreeds-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.82rem;
+      text-transform: capitalize;
+      font-weight: 500;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 14px;
+    }
+
+    .gallery-item {
+      border-radius: 10px;
+      overflow: hidden;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      aspect-ratio: 1 / 1;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .gallery-item:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .gallery-footer {
+      margin-top: 18px;
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .status-msg {
+      color: var(--muted);
+      padding: 24px 0;
+      text-align: center;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    /* Lightbox */
+    dialog {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--text);
+      padding: 12px;
+      max-width: min(92vw, 760px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    dialog::backdrop {
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+    }
+
+    .lightbox-img {
+      max-width: 100%;
+      max-height: 75vh;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .lightbox-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 10px;
+      gap: 10px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">🐶</div>
+        <span>Dog CEO Explorer</span>
+      </div>
+      <div class="api-pills" aria-label="Integrated Dog CEO APIs">
+        <span class="api-pill">/breeds/list/all</span>
+        <span class="api-pill">/breeds/image/random</span>
+        <span class="api-pill">/breed/{breed}/images</span>
+        <span class="api-pill">/breed/{breed}/list</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Random Dog Spotlight -->
+    <section class="hero" aria-label="Random Dog Spotlight">
+      <div class="hero-copy">
+        <h1>Discover Every Dog Breed</h1>
+        <p>
+          Browse all breeds and sub-breeds from the Dog CEO REST API, view curated photo galleries
+          (starting with <strong>hound</strong>), or fetch a random dog anytime.
+        </p>
+        <div class="hero-actions">
+          <button id="randomBtn" class="btn-primary" type="button">Fetch Random Dog</button>
+          <button id="jumpToRandomBreedBtn" class="btn-secondary" type="button" hidden>
+            Explore This Breed
+          </button>
+        </div>
+      </div>
+      <div class="random-card">
+        <img id="randomImg" alt="Random dog photo" />
+        <span id="randomCaption" class="random-caption">Loading...</span>
+      </div>
+    </section>
+
+    <!-- Breed Directory & Gallery -->
+    <section class="explorer" aria-label="Breed Directory and Gallery">
+      <aside class="panel">
+        <h2 class="panel-title">
+          <span>All Breeds</span>
+          <span id="breedCount" class="count-badge">0</span>
+        </h2>
+        <input
+          id="breedSearch"
+          class="search-input"
+          type="search"
+          placeholder="Filter breeds (e.g. hound, corgi)..."
+          aria-label="Filter breeds"
+        />
+        <ul id="breedList" class="breed-list" aria-label="Dog breeds"></ul>
+      </aside>
+
+      <div class="panel">
+        <div class="breed-header">
+          <h2 id="selectedBreedTitle">Hound</h2>
+          <span id="activeEndpoint" class="endpoint-tag">
+            https://dog.ceo/api/breed/hound/images
+          </span>
+        </div>
+
+        <div id="subbreedsBar" class="subbreeds-bar">
+          <span class="subbreeds-label">Sub-breeds:</span>
+          <span class="status-msg" style="padding: 0;">Loading...</span>
+        </div>
+
+        <div id="galleryError" class="error-msg" hidden></div>
+        <div id="galleryGrid" class="gallery-grid"></div>
+
+        <div class="gallery-footer">
+          <button id="loadMoreBtn" class="btn-secondary" type="button" hidden>
+            Load More Photos
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="lightbox">
+    <img id="lightboxImg" class="lightbox-img" alt="Enlarged dog photo" />
+    <div class="lightbox-bar">
+      <span id="lightboxCaption"></span>
+      <button id="closeLightboxBtn" class="btn-secondary" type="button">Close</button>
+    </div>
+  </dialog>
+
+  <script>
+    const API_BASE = "https://dog.ceo/api";
+    const PAGE_SIZE = 24;
+
+    const state = {
+      allBreeds: {}, // { breedName: [subBreed, ...] }
+      selectedBreed: "hound",
+      selectedSubBreed: null,
+      galleryImages: [],
+      visibleCount: PAGE_SIZE,
+      randomBreed: null
+    };
+
+    const el = {
+      randomBtn: document.getElementById("randomBtn"),
+      jumpToRandomBreedBtn: document.getElementById("jumpToRandomBreedBtn"),
+      randomImg: document.getElementById("randomImg"),
+      randomCaption: document.getElementById("randomCaption"),
+      breedCount: document.getElementById("breedCount"),
+      breedSearch: document.getElementById("breedSearch"),
+      breedList: document.getElementById("breedList"),
+      selectedBreedTitle: document.getElementById("selectedBreedTitle"),
+      activeEndpoint: document.getElementById("activeEndpoint"),
+      subbreedsBar: document.getElementById("subbreedsBar"),
+      galleryError: document.getElementById("galleryError"),
+      galleryGrid: document.getElementById("galleryGrid"),
+      loadMoreBtn: document.getElementById("loadMoreBtn"),
+      lightbox: document.getElementById("lightbox"),
+      lightboxImg: document.getElementById("lightboxImg"),
+      lightboxCaption: document.getElementById("lightboxCaption"),
+      closeLightboxBtn: document.getElementById("closeLightboxBtn")
+    };
+
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status} from ${url}`);
+      }
+      const data = await res.json();
+      if (data.status !== "success") {
+        throw new Error(data.message || "API returned non-success status");
+      }
+      return data.message;
+    }
+
+    function extractBreedFromImageUrl(url) {
+      // Example: https://images.dog.ceo/breeds/hound-afghan/n02088094_1003.jpg
+      const match = url.match(/\/breeds\/([^/]+)\//);
+      if (!match) return { label: "Random Dog", breed: null };
+      const raw = match[1];
+      const [breed, sub] = raw.split("-");
+      return {
+        label: sub ? `${breed} (${sub})` : breed,
+        breed
+      };
+    }
+
+    async function loadRandomDog() {
+      el.randomBtn.disabled = true;
+      el.randomCaption.textContent = "Fetching...";
+      try {
+        const imageUrl = await fetchJson(`${API_BASE}/breeds/image/random`);
+        el.randomImg.src = imageUrl;
+        const info = extractBreedFromImageUrl(imageUrl);
+        el.randomCaption.textContent = info.label;
+        state.randomBreed = info.breed;
+        el.jumpToRandomBreedBtn.hidden = !info.breed;
+      } catch (err) {
+        el.randomCaption.textContent = "Failed to load random dog";
+      } finally {
+        el.randomBtn.disabled = false;
+      }
+    }
+
+    async function loadAllBreeds() {
+      try {
+        const breedsMap = await fetchJson(`${API_BASE}/breeds/list/all`);
+        state.allBreeds = breedsMap;
+        const names = Object.keys(breedsMap);
+        el.breedCount.textContent = names.length;
+        renderBreedList();
+      } catch (err) {
+        el.breedList.innerHTML = `<li class="error-msg">Could not load breeds list.</li>`;
+      }
+    }
+
+    function renderBreedList() {
+      const query = el.breedSearch.value.trim().toLowerCase();
+      const names = Object.keys(state.allBreeds).filter((name) =>
+        name.toLowerCase().includes(query)
+      );
+
+      if (names.length === 0) {
+        el.breedList.innerHTML = `<li class="status-msg">No matching breeds</li>`;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const breed of names) {
+        const li = document.createElement("li");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `breed-btn${breed === state.selectedBreed ? " active" : ""}`;
+        btn.textContent = breed;
+
+        const subs = state.allBreeds[breed] || [];
+        if (subs.length > 0) {
+          const badge = document.createElement("span");
+          badge.className = "sub-count";
+          badge.textContent = `${subs.length} sub`;
+          btn.appendChild(badge);
+        }
+
+        btn.addEventListener("click", () => selectBreed(breed));
+        li.appendChild(btn);
+        frag.appendChild(li);
+      }
+
+      el.breedList.innerHTML = "";
+      el.breedList.appendChild(frag);
+    }
+
+    async function loadSubBreeds(breed) {
+      el.subbreedsBar.innerHTML = `<span class="subbreeds-label">Sub-breeds:</span><span class="status-msg" style="padding:0;">Loading...</span>`;
+      try {
+        const subBreeds = await fetchJson(`${API_BASE}/breed/${encodeURIComponent(breed)}/list`);
+        renderSubBreeds(breed, subBreeds);
+      } catch (err) {
+        el.subbreedsBar.innerHTML = `<span class="subbreeds-label">Sub-breeds:</span><span class="status-msg" style="padding:0;">Unavailable</span>`;
+      }
+    }
+
+    function renderSubBreeds(breed, subBreeds) {
+      el.subbreedsBar.innerHTML = "";
+      const label = document.createElement("span");
+      label.className = "subbreeds-label";
+      label.textContent = "Sub-breeds:";
+      el.subbreedsBar.appendChild(label);
+
+      if (!subBreeds || subBreeds.length === 0) {
+        const none = document.createElement("span");
+        none.style.color = "var(--muted)";
+        none.style.fontSize = "0.85rem";
+        none.textContent = "None";
+        el.subbreedsBar.appendChild(none);
+        return;
+      }
+
+      const allChip = document.createElement("button");
+      allChip.type = "button";
+      allChip.className = `chip${state.selectedSubBreed === null ? " active" : ""}`;
+      allChip.textContent = `All ${breed}`;
+      allChip.addEventListener("click", () => {
+        state.selectedSubBreed = null;
+        renderSubBreeds(breed, subBreeds);
+        loadBreedImages(breed, null);
+      });
+      el.subbreedsBar.appendChild(allChip);
+
+      for (const sub of subBreeds) {
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.className = `chip${state.selectedSubBreed === sub ? " active" : ""}`;
+        chip.textContent = sub;
+        chip.addEventListener("click", () => {
+          state.selectedSubBreed = sub;
+          renderSubBreeds(breed, subBreeds);
+          loadBreedImages(breed, sub);
+        });
+        el.subbreedsBar.appendChild(chip);
+      }
+    }
+
+    async function loadBreedImages(breed, subBreed = null) {
+      const endpoint = subBreed
+        ? `${API_BASE}/breed/${encodeURIComponent(breed)}/${encodeURIComponent(subBreed)}/images`
+        : `${API_BASE}/breed/${encodeURIComponent(breed)}/images`;
+
+      el.selectedBreedTitle.textContent = subBreed ? `${breed} — ${subBreed}` : breed;
+      el.activeEndpoint.textContent = endpoint;
+      el.galleryError.hidden = true;
+      el.galleryGrid.innerHTML = `<div class="status-msg">Loading photos...</div>`;
+      el.loadMoreBtn.hidden = true;
+
+      try {
+        const images = await fetchJson(endpoint);
+        state.galleryImages = images;
+        state.visibleCount = PAGE_SIZE;
+        renderGallery();
+      } catch (err) {
+        el.galleryGrid.innerHTML = "";
+        el.galleryError.hidden = false;
+        el.galleryError.textContent = `Failed to load images: ${err.message}`;
+      }
+    }
+
+    function renderGallery() {
+      const slice = state.galleryImages.slice(0, state.visibleCount);
+      if (slice.length === 0) {
+        el.galleryGrid.innerHTML = `<div class="status-msg">No images found.</div>`;
+        el.loadMoreBtn.hidden = true;
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      for (const url of slice) {
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+        item.tabIndex = 0;
+        item.setAttribute("role", "button");
+        item.setAttribute("aria-label", `View ${state.selectedBreed} photo`);
+
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = `${state.selectedBreed} dog`;
+        img.loading = "lazy";
+
+        const open = () => openLightbox(url);
+        item.addEventListener("click", open);
+        item.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            open();
+          }
+        });
+
+        item.appendChild(img);
+        frag.appendChild(item);
+      }
+
+      el.galleryGrid.innerHTML = "";
+      el.galleryGrid.appendChild(frag);
+
+      const remaining = state.galleryImages.length - slice.length;
+      if (remaining > 0) {
+        el.loadMoreBtn.hidden = false;
+        el.loadMoreBtn.textContent = `Load More Photos (${remaining} remaining)`;
+      } else {
+        el.loadMoreBtn.hidden = true;
+      }
+    }
+
+    function openLightbox(url) {
+      el.lightboxImg.src = url;
+      const info = extractBreedFromImageUrl(url);
+      el.lightboxCaption.textContent = info.label;
+      el.lightbox.showModal();
+    }
+
+    function selectBreed(breed) {
+      state.selectedBreed = breed;
+      state.selectedSubBreed = null;
+      renderBreedList();
+      loadSubBreeds(breed);
+      loadBreedImages(breed, null);
+    }
+
+    // Event Listeners
+    el.randomBtn.addEventListener("click", loadRandomDog);
+    el.jumpToRandomBreedBtn.addEventListener("click", () => {
+      if (state.randomBreed && state.allBreeds[state.randomBreed]) {
+        selectBreed(state.randomBreed);
+        el.selectedBreedTitle.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+    el.breedSearch.addEventListener("input", renderBreedList);
+    el.loadMoreBtn.addEventListener("click", () => {
+      state.visibleCount += PAGE_SIZE;
+      renderGallery();
+    });
+    el.closeLightboxBtn.addEventListener("click", () => el.lightbox.close());
+    el.lightbox.addEventListener("click", (e) => {
+      if (e.target === el.lightbox) el.lightbox.close();
+    });
+
+    // Initial load
+    loadRandomDog();
+    loadAllBreeds();
+    selectBreed("hound");
+  </script>
+</body>
+</html>
