@@ -1,0 +1,7 @@
+Method: DELETE
+
+Endpoint: https://api.github.com/repos/anurag-vj/sample-rest-api-repo
+
+Hearders: 
+accept: application/vnd.github+json
+Authorization: Bearer <PAT>

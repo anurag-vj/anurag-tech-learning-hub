@@ -1,0 +1,13 @@
+Method: POST
+
+Endpoint: https://api.github.com/user/repos
+
+Hearders: 
+accept: application/vnd.github+json
+Authorization: Bearer <PAT>
+
+Body:
+{
+    "name": "sample-rest-api-repo",
+    "description": "sample repo for test creation of githib repos via rest api"
+}
