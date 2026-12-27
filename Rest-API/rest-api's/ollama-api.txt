@@ -1,0 +1,15 @@
+Method: POST
+
+Endpoint: http://localhost:11434/api/chat
+
+Body:
+{
+    "model": "gemma4:12b",
+    "messages": [
+        {
+            "role": "user",
+            "content": "what is an AI."
+        }
+    ],
+    "stream": false
+}
